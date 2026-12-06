@@ -1,0 +1,77 @@
+account_id,true_company_id,true_industry,true_headcount_band
+A001,C001,Manufacturing,5000+
+A002,C002,Financial services,51-250
+A003,C003,Financial services,1-50
+A004,C004,Logistics,51-250
+A005,C005,Energy,1-50
+A006,C006,Healthcare,1001-5000
+A007,C007,Healthcare,51-250
+A008,C007,Healthcare,51-250
+A009,C007,Healthcare,51-250
+A010,C008,Financial services,1-50
+A011,C009,Logistics,51-250
+A012,C010,Technology,1001-5000
+A013,C010,Technology,1001-5000
+A014,C010,Technology,1001-5000
+A015,C011,Logistics,51-250
+A016,C012,Energy,5000+
+A017,C013,Technology,5000+
+A018,C014,Financial services,51-250
+A019,C015,Technology,5000+
+A020,C016,Logistics,5000+
+A021,C017,Technology,251-1000
+A022,C018,Technology,251-1000
+A023,C019,Energy,1001-5000
+A024,C019,Energy,1001-5000
+A025,C019,Energy,1001-5000
+A026,C020,Energy,51-250
+A027,C021,Logistics,51-250
+A028,C021,Logistics,51-250
+A029,C021,Logistics,51-250
+A030,C022,Energy,1-50
+A031,C023,Healthcare,1001-5000
+A032,C024,Retail,1001-5000
+A033,C024,Retail,1001-5000
+A034,C025,Healthcare,51-250
+A035,C026,Financial services,1-50
+A036,C026,Financial services,1-50
+A037,C027,Healthcare,251-1000
+A038,C027,Healthcare,251-1000
+A039,C028,Healthcare,1001-5000
+A040,C028,Healthcare,1001-5000
+A041,C028,Healthcare,1001-5000
+A042,C029,Retail,1001-5000
+A043,C029,Retail,1001-5000
+A044,C030,Technology,51-250
+A045,C030,Technology,51-250
+A046,C030,Technology,51-250
+A047,C031,Technology,1-50
+A048,C032,Financial services,5000+
+A049,C032,Financial services,5000+
+A050,C033,Financial services,251-1000
+A051,C034,Manufacturing,1001-5000
+A052,C034,Manufacturing,1001-5000
+A053,C034,Manufacturing,1001-5000
+A054,C035,Technology,1-50
+A055,C035,Technology,1-50
+A056,C035,Technology,1-50
+A057,C036,Energy,51-250
+A058,C037,Logistics,51-250
+A059,C038,Energy,1-50
+A060,C039,Energy,251-1000
+A061,C040,Retail,251-1000
+A062,C040,Retail,251-1000
+A063,C041,Energy,51-250
+A064,C041,Energy,51-250
+A065,C042,Retail,5000+
+A066,C043,Technology,251-1000
+A067,C043,Technology,251-1000
+A068,C044,Technology,1001-5000
+A069,C044,Technology,1001-5000
+A070,C045,Retail,1-50
+A071,C045,Retail,1-50
+A072,X038,Energy,1-50
+A073,X003,Financial services,1-50
+A074,X026,Financial services,1-50
+A075,X002,Financial services,51-250
+A076,X020,Energy,51-250

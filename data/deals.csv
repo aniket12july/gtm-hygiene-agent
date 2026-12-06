@@ -1,0 +1,41 @@
+deal_id,account_id,owner,stage,amount,close_date,last_activity,next_step
+D001,A003,Tom Brandt,Qualified,75000,2026-12-11,2026-10-28,Legal review
+D002,A003,Mara Voss,Qualified,40000,2026-12-20,2026-10-18,
+D003,A005,Elif Aydin,Qualified,75000,2026-12-21,2026-11-22,Call CFO
+D004,A005,Tom Brandt,Proposal,,2026-11-16,2026-10-05,Legal review
+D005,A006,Elif Aydin,Proposal,24000,2026-11-16,2026-10-26,Legal review
+D006,A009,Elif Aydin,Negotiation,8000,2027-01-05,2026-10-18,Send proposal
+D007,A010,Elif Aydin,Negotiation,24000,2026-12-05,2026-11-05,Legal review
+D008,A011,Mara Voss,Negotiation,40000,2027-01-25,2026-09-27,
+D009,A014,Jonas Keller,Proposal,24000,2027-01-17,2026-11-30,Call CFO
+D010,A013,Elif Aydin,Qualified,24000,2026-12-19,2026-10-16,Demo on Thursday
+D011,A015,Jonas Keller,Proposal,,2027-01-19,2026-10-04,Legal review
+D012,A015,Tom Brandt,Closed Lost,15000,2026-12-17,2026-11-25,
+D013,A016,Jonas Keller,Qualified,40000,2027-01-04,2026-10-15,Call CFO
+D014,A017,Elif Aydin,Negotiation,24000,2026-12-02,2026-10-03,Call CFO
+D015,A018,Tom Brandt,Proposal,8000,2026-12-02,2026-12-02,Legal review
+D016,A020,Tom Brandt,Proposal,8000,2026-12-14,2026-11-17,
+D017,A022,Mara Voss,Negotiation,8000,2026-11-16,2026-11-20,
+D018,A022,Jonas Keller,Closed Lost,75000,2027-01-10,2026-11-22,
+D019,A024,Jonas Keller,Qualified,8000,2026-11-17,2026-09-29,Legal review
+D020,A024,Jonas Keller,Qualified,15000,2027-01-25,2026-11-05,
+D021,A026,Jonas Keller,Proposal,40000,2026-11-26,2026-11-04,
+D022,A026,Jonas Keller,Proposal,24000,2027-01-08,2026-10-21,Call CFO
+D023,A029,Mara Voss,Negotiation,15000,2026-12-25,2026-11-12,
+D024,A030,Jonas Keller,Qualified,40000,2027-01-08,2026-11-29,Call CFO
+D025,A032,Tom Brandt,Closed Lost,,2026-11-23,2026-11-13,Demo on Thursday
+D026,A041,Tom Brandt,Negotiation,,2027-01-03,2026-10-20,Legal review
+D027,A042,Elif Aydin,Qualified,8000,2027-01-26,2026-11-10,Demo on Thursday
+D028,A047,Elif Aydin,Negotiation,40000,2026-12-10,2026-10-26,Legal review
+D029,A049,Mara Voss,Qualified,40000,2026-11-24,2026-11-29,
+D030,A056,Mara Voss,Proposal,24000,2026-12-21,2026-10-29,
+D031,A062,Tom Brandt,Qualified,40000,2027-01-18,2026-11-20,Call CFO
+D032,A063,Jonas Keller,Proposal,24000,2027-01-13,2026-10-21,Send proposal
+D033,A064,Jonas Keller,Proposal,8000,2026-11-20,2026-10-06,Demo on Thursday
+D034,A065,Elif Aydin,Closed Won,15000,2026-11-28,2026-10-14,Legal review
+D035,A066,Mara Voss,Proposal,24000,2026-12-23,2026-11-01,Demo on Thursday
+D036,A068,Jonas Keller,Qualified,15000,2026-12-22,2026-11-12,Legal review
+D037,A070,Mara Voss,Proposal,8000,2026-11-29,2026-12-06,Call CFO
+D038,A074,Jonas Keller,Qualified,75000,2026-12-10,2026-11-27,Call CFO
+D039,A075,Mara Voss,Negotiation,75000,2026-12-30,2026-11-09,
+D040,A076,Mara Voss,Qualified,15000,2026-11-17,2026-10-26,Demo on Thursday
