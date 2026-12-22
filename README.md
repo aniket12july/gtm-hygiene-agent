@@ -118,3 +118,25 @@ tests/        pytest suite
 data/         synthetic CRM export and answer key
 out/          generated report and database (git-ignored)
 ```
+
+## Interactive web app
+
+The project also includes a local Streamlit interface for running the audit without using the command line. It provides CSV upload, Gemini or offline enrichment, account scores, deal-risk tables, duplicate review, enrichment confidence and downloadable reports.
+
+Start the interface from the project root:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Open the local URL shown in the terminal (usually `http://localhost:8501`). In the sidebar, choose **Gemini AI** and enter your Gemini API key for live enrichment, or choose **Offline demo** to use the mock enricher without an API key. You can also use the included synthetic sample dataset or upload both `accounts.csv` and `deals.csv`.
+
+The app runs locally by default. Uploaded CSV data is processed in a temporary working directory and is not committed to the repository. When Gemini is enabled, company fields are sent to Google's Gemini API for enrichment. Do not upload sensitive customer data unless your organisation has approved that processing.
+
+
+### Persistent Gemini enrichment cache
+
+The Streamlit app caches successful Gemini enrichment results in a local SQLite database at `~/.gtm-hygiene-agent/enrichment_cache.sqlite3`. The cache key is based on the company name, domain, country, enricher and model. Re-uploading identical account data reuses saved results and avoids repeat Gemini requests; changing those company fields or the model triggers a fresh request. Failed or invalid responses are never cached.
+
+To force Gemini to refresh every account, open **Advanced settings** in the sidebar and enable **Refresh cached Gemini enrichments** before running the audit. The cache stays on the local computer and is not uploaded with the project.

@@ -1,3 +1,5 @@
 rapidfuzz>=3.0
 openai>=1.60
 pytest>=8.0
+streamlit>=1.41
+pandas>=2.0

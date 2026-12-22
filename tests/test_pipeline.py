@@ -22,3 +22,48 @@ def test_report_escapes_html(tmp_path):
     page = (tmp_path / "out" / "report.html").read_text(encoding="utf-8")
     assert "&lt;script&gt;x&lt;/script&gt;" in page
     assert "<script>x</script>" not in page
+
+
+class CountingGeminiLikeEnricher:
+    name = "gemini"
+    model = "test-model"
+
+    def __init__(self):
+        self.calls = 0
+
+    def enrich(self, account):
+        from gtm.enrich import Enrichment
+        self.calls += 1
+        return Enrichment(account["account_id"], "Technology", "51-250", "", 0.9,
+                          "test enrichment", "gemini")
+
+
+def test_gemini_enrichment_cache_reuses_identical_accounts(tmp_path):
+    synth.generate(tmp_path, seed=7, today=date(2026, 12, 7))
+    cache = tmp_path / "persistent" / "enrichment_cache.sqlite3"
+    enricher = CountingGeminiLikeEnricher()
+
+    first, _ = run(tmp_path, tmp_path / "out1", enricher,
+                   today=date(2026, 12, 7), cache_path=cache)
+    first_calls = enricher.calls
+    assert first_calls == first["enriched"]
+    assert first["cached_enrichments"] == 0
+
+    second, _ = run(tmp_path, tmp_path / "out2", enricher,
+                    today=date(2026, 12, 7), cache_path=cache)
+    assert enricher.calls == first_calls
+    assert second["cached_enrichments"] == second["enriched"]
+    assert second["gemini_requests"] == 0
+
+
+def test_gemini_enrichment_cache_can_be_refreshed(tmp_path):
+    synth.generate(tmp_path, seed=7, today=date(2026, 12, 7))
+    cache = tmp_path / "persistent" / "enrichment_cache.sqlite3"
+    enricher = CountingGeminiLikeEnricher()
+    first, _ = run(tmp_path, tmp_path / "out1", enricher, cache_path=cache)
+    calls = enricher.calls
+
+    refreshed, _ = run(tmp_path, tmp_path / "out2", enricher,
+                       cache_path=cache, refresh_cache=True)
+    assert enricher.calls == calls + refreshed["enriched"]
+    assert refreshed["cached_enrichments"] == 0
