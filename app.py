@@ -150,7 +150,7 @@ with st.sidebar:
         refresh_cache = st.toggle("Refresh cached Gemini enrichments", value=False, help="Ignore saved results and ask Gemini again for every account in this run.")
         delay = st.number_input("Delay between Gemini requests (seconds)", min_value=0.0, max_value=30.0, value=6.0, step=1.0)
         top_n = st.slider("Top accounts per owner", min_value=3, max_value=15, value=5)
-    st.markdown('<div class="sidebar-foot">PRIVATE BY DESIGN<br>Runs locally. Your CRM files stay on this machine. Gemini enrichment sends company fields to Google when enabled.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sidebar-foot">DATA HANDLING<br>Files are processed on the app server. Gemini mode sends company fields to Google and saves company names and results in Supabase.</div>', unsafe_allow_html=True)
 
 st.markdown(
     '<div class="hero"><div class="eyebrow">◈ &nbsp; Revenue operations / intelligence layer</div>'
