@@ -7,7 +7,7 @@ import sqlite3
 from datetime import date
 from pathlib import Path
 
-from . import db, report
+from . import cloud_cache, db, report
 from .dedupe import find_duplicates, cluster
 from .flags import flag_deals, OPEN_STAGES
 from .score import score_account
@@ -78,10 +78,16 @@ def run(data_dir, out_dir, enricher, today=None, top_n=5, cache_path=None, refre
     enrichments = []
     use_cache = enricher.name == "gemini" and cache_path is not None
     cache_path = Path(cache_path) if cache_path is not None else None
+    cloud = cloud_cache.get_client() if use_cache else None
     for account_id in clusters:
         account = by_id[account_id]
         key = _cache_key(account, enricher) if use_cache else None
         cached = None if (not use_cache or refresh_cache) else _load_cached_enrichment(cache_path, key, account_id)
+        if cached is None and cloud is not None and not refresh_cache:
+            data_ = cloud_cache.load(cloud, key)
+            if data_:
+                from .enrich import Enrichment
+                cached = Enrichment(**{**data_, "account_id": account_id})
         if cached is not None and cached.valid:
             enrichments.append(cached)
             cache_hits += 1
@@ -91,6 +97,7 @@ def run(data_dir, out_dir, enricher, today=None, top_n=5, cache_path=None, refre
         # Cache only validated successful responses; transient failures must retry next run.
         if use_cache and enrichment.valid:
             _save_cached_enrichment(cache_path, key, enrichment)
+            cloud_cache.save(cloud, key, account, enricher.model, enrichment.as_dict())
     enr_by_id = {e.account_id: e for e in enrichments}
     open_accounts = {d["account_id"] for d in deals if d["stage"] in OPEN_STAGES}
 

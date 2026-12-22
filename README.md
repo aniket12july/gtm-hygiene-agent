@@ -1,357 +1,142 @@
-# GTM Hygiene Agent
+# GTM hygiene agent
 
-<p align="left">
-  <a href="https://www.python.org/"><img src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat&logo=python&logoColor=white" alt="Python 3.12"></a>
-  <a href="https://streamlit.io/"><img src="https://img.shields.io/badge/Streamlit-Web%20App-FF4B4B?style=flat&logo=streamlit&logoColor=white" alt="Streamlit"></a>
-  <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Google%20Gemini-AI%20Enrichment-8E75B2?style=flat&logo=googlegemini&logoColor=white" alt="Google Gemini"></a>
-  <a href="https://www.sqlite.org/"><img src="https://img.shields.io/badge/SQLite-Local%20Cache-003B57?style=flat&logo=sqlite&logoColor=white" alt="SQLite"></a>
-  <a href="https://github.com/rapidfuzz/RapidFuzz"><img src="https://img.shields.io/badge/RapidFuzz-Fuzzy%20Matching-2F6F9F?style=flat" alt="RapidFuzz"></a>
-  <a href="https://pytest.org/"><img src="https://img.shields.io/badge/pytest-Tests-0A9EDC?style=flat&logo=pytest&logoColor=white" alt="pytest"></a>
-  <a href="https://github.com/"><img src="https://img.shields.io/badge/GitHub-Version%20Control-181717?style=flat&logo=github&logoColor=white" alt="GitHub"></a>
-</p>
+A small Python pipeline that does four jobs a sales team usually does by hand:
 
+1. **Deduplicates accounts** in a CRM export and merges only the pairs it is confident about.
+2. **Enriches each account** (industry, headcount band, parent company) with an LLM, and validates the answer before using it.
+3. **Scores accounts** with a rule that explains every point.
+4. **Flags open deals** that need attention (stale, no next step, close date in the past, no amount) and writes one briefing per owner.
 
-A Streamlit application for cleaning CRM account data, enriching company
-records with Google Gemini, prioritising accounts, and identifying deals
-that need sales-team attention.
+All data in this repo is synthetic. The generator invents companies from word lists and writes the correct answers to a separate file, so the pipeline can be measured against them.
 
-**Live demo:**
-https://gtm-hygiene-agent-envket6vkleyazzpnoeepd.streamlit.app/\
-**Source code:** https://github.com/aniket12july/gtm-hygiene-agent
+## Quick start
 
-> The hosted demo uses the configuration and sample data available in
-> this repository. Do not upload confidential customer or CRM data to a
-> public demo.
+Requires Python 3.12. The commands below are for PowerShell on Windows.
 
-## What it does
-
-The application brings several common go-to-market (GTM) data-hygiene
-tasks into one workflow:
-
--   **CSV input:** Upload account and deal exports for analysis.
--   **Duplicate account detection:** Normalises company names and uses
-    fuzzy matching to identify likely duplicate records.
--   **Review-first matching:** Separates high-confidence matches from
-    pairs that need human review rather than treating every similar name
-    as a duplicate.
--   **AI enrichment:** Uses Google Gemini to help enrich account
-    information such as industry, employee/headcount band, and parent
-    company. Enrichment output is validated before it is used.
--   **Account prioritisation:** Scores and ranks accounts using
-    configurable business rules and explains the scoring factors.
--   **Deal hygiene checks:** Flags open deals with issues such as stale
-    activity, missing next steps, past close dates, missing amounts, and
-    large deals that have gone quiet.
--   **Owner-level summaries:** Shows a limited number of top accounts
-    for each owner. The "Top accounts per owner" setting controls how
-    many are shown for each owner.
--   **Offline demo:** Runs the workflow without making Gemini API calls.
--   **Gemini request pacing:** The delay setting controls the wait
-    between Gemini requests to help manage API rate limits.
-
-## Demo
-
-Open the hosted application:
-
-[Launch GTM Hygiene
-Agent](https://gtm-hygiene-agent-envket6vkleyazzpnoeepd.streamlit.app/)
-
-Suggested demo flow:
-
-1.  Open the app.
-2.  Upload the sample `accounts.csv` and `deals.csv` files, or use the
-    app's available demo data.
-3.  Run **Offline Demo** first to see the local analysis workflow
-    without API calls.
-4.  Select **Gemini AI** to run AI-assisted account enrichment.
-5.  Review duplicate candidates, account scores, deal flags, and owner
-    summaries.
-
-Gemini results depend on API availability, model behaviour, request
-limits, and the quality of the input data. AI-enriched company details
-should be reviewed before being used for business decisions.
-
-## Technology stack
-
-  -----------------------------------------------------------------------
-  Area                    Technology              Purpose
-  ----------------------- ----------------------- -----------------------
-  Language                Python                  Application and
-                                                  data-processing logic
-
-  Web application         Streamlit               Interactive user
-                                                  interface and hosted
-                                                  demo
-
-  AI enrichment           Google Gemini API       Account/company
-                                                  enrichment
-
-  API client              OpenAI Python SDK       Sends chat-completion
-                          (Gemini                 requests to Gemini
-                          OpenAI-compatible       
-                          endpoint)               
-
-  Data processing         Python data-processing  Reads and transforms
-                          libraries used by the   account/deal CSV data
-                          project                 
-
-  Fuzzy matching          RapidFuzz               Similarity scoring for
-                                                  potential duplicate
-                                                  account names
-
-  Local data/cache        SQLite                  Local database and
-                                                  enrichment-cache
-                                                  storage where
-                                                  configured
-
-  Testing                 pytest                  Automated tests for
-                                                  core logic
-  -----------------------------------------------------------------------
-
-The project uses Gemini through Google's OpenAI-compatible API endpoint.
-It does **not** require an OpenAI API key for Gemini calls.
-
-## Architecture
-
-``` text
-User
- |
- v
-Streamlit application
- |
- +--> CSV upload and validation
- |
- +--> Account normalisation and duplicate detection
- |
- +--> Gemini enrichment (optional)
- |       |
- |       +--> Enrichment validation
- |
- +--> Account scoring and prioritisation
- |
- +--> Open-deal hygiene checks
- |
- v
-Results and owner-level summaries
-```
-
-The offline mode skips Gemini API requests and uses the project's
-local/demo enrichment path.
-
-## Repository structure
-
-``` text
-gtm-hygiene-agent/
-├── app.py                 # Streamlit application entry point
-├── gtm/                   # Core GTM processing modules
-│   ├── enrich.py          # Enrichment providers and validation
-│   ├── pipeline.py        # Main processing workflow
-│   ├── __main__.py        # Command-line entry point
-│   ├── dedupe.py          # Duplicate detection
-│   ├── normalize.py       # Account-name normalisation
-│   ├── score.py           # Account scoring
-│   └── flags.py           # Deal hygiene flags
-├── data/                  # Example input data
-├── tests/                 # Automated tests
-├── requirements.txt       # Python dependencies
-└── README.md
-```
-
-Some filenames or modules may differ between project revisions; the
-repository is the source of truth.
-
-## Run locally
-
-### Requirements
-
--   Python 3.12 recommended
--   Git
--   A Google Gemini API key for AI enrichment (not needed for offline
-    mode)
-
-### 1. Clone the repository
-
-``` bash
-git clone https://github.com/aniket12july/gtm-hygiene-agent.git
-cd gtm-hygiene-agent
-```
-
-### 2. Create and activate a virtual environment
-
-**Windows PowerShell:**
-
-``` powershell
+```powershell
 py -3.12 -m venv .venv
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-``` powershell
-python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### 4. Run the automated tests
+Run the offline demo (no API key needed) and the tests:
 
-``` powershell
+```powershell
+python -m gtm demo
 python -m pytest
 ```
 
-### 5. Start the Streamlit application
+`demo` generates synthetic data, runs the pipeline, and compares the results with the known answers.
 
-``` powershell
-python -m streamlit run app.py
+### Using the Gemini enricher
+
+This calls Google Gemini through the OpenAI Python SDK. No OpenAI account is needed.
+
+Create a key at https://aistudio.google.com/apikey, then run with `--enricher gemini`:
+
+```powershell
+$env:GEMINI_API_KEY = "your-key-here"
+python -m gtm generate   # skip if data/ already holds your export
+python -m gtm run --enricher gemini
 ```
 
-Streamlit will print a local URL, usually `http://localhost:8501`.
+The model defaults to `gemini-3.8-flash`; override it with the `GEMINI_MODEL` environment variable. The enricher waits 6 seconds before each request to stay under free-tier rate limits; change this with `GEMINI_DELAY_SECONDS`.
 
-## Configure Gemini
+Google's [Gemini API terms](https://ai.google.dev/gemini-api/terms) require paid services when you make an app available to users in the EEA, Switzerland or the UK.
 
-Create a Gemini API key in [Google AI
-Studio](https://aistudio.google.com/app/apikey).
+## Outputs
 
-For local PowerShell use, set the key for the current terminal session:
+Everything is written to `out/`, which is replaced on each run:
 
-``` powershell
-$env:GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
+- `report.html`: one briefing per owner (open it in a browser).
+- `gtm.db`: SQLite database with the tables `accounts`, `enrichment`, `scores`, `dup_pairs` and `deal_flags`.
+
+Example query:
+
+```sql
+SELECT owner, kind, COUNT(*) FROM deal_flags GROUP BY owner, kind;
 ```
 
-Then start the Streamlit application:
+## How it works
 
-``` powershell
-python -m streamlit run app.py
-```
+| Module | What it does |
+|---|---|
+| `normalize.py` | Strips legal suffixes (GmbH, AG, KG), case, punctuation and umlauts before names are compared. |
+| `dedupe.py` | Blocks on a shared name prefix or domain, scores pairs with fuzzy matching, then applies two rules. Score ≥ 90 is merged automatically. Score 75–89 goes to a review queue. Conflicting evidence (different domains or countries) caps a pair at 89, so it needs a human. |
+| `enrich.py` | Two enrichers with one interface. `MockEnricher` uses keyword rules. `GeminiEnricher` asks for JSON, then `validate()` rejects any value outside the allowed lists, any confidence outside 0–1, and any missing reason. A failed parse or validation is retried once, then marked untrusted and sent to review. Confidence below 0.7 is also untrusted. The prompt tells the model to return `null` rather than guess a parent company. |
+| `score.py` | Points for industry, headcount band, DACH location and having no open deal. Untrusted enrichment earns no industry or headcount points, and the reason says so. |
+| `flags.py` | Checks open deals (Qualified, Proposal, Negotiation): no activity (stale after 21 days, stronger after 45), no next step, past close date, no amount. Deals are attached to the surviving account after merging. |
+| `pipeline.py` | Runs the steps in order: dedupe → enrich → score → flag → store → report. |
+| `evaluate.py` | Compares results with the answers the generator saved (demo only). |
 
-The application must be configured to read `GEMINI_API_KEY` for this
-environment variable to take effect. Keep the key private. Do not commit
-it to Git or include it in screenshots, logs, or public issue reports.
+## Results from the offline demo
 
-## Deploy on Streamlit Community Cloud
+Mock enricher, seed 7 (`python -m gtm demo`):
 
-The live demo is hosted on Streamlit Community Cloud and is connected to
-the GitHub repository.
+| Metric | Result |
+|---|---:|
+| Accounts in the export | 76 |
+| Deals in the export | 40 |
+| Unique accounts after merging | 50 |
+| True duplicate pairs | 34 |
+| Automatically merged pairs | 32 |
+| Wrong automatic merges | 0 |
+| True duplicates in the review queue | 1 |
+| True duplicates missed entirely | 1 |
+| Non-duplicates in the review queue | 6 |
+| Open-deal flags | 51 |
 
-To create or redeploy the app:
-
-1.  Open [Streamlit Community Cloud](https://share.streamlit.io/).
-2.  Sign in with GitHub.
-3.  Create an app and select this repository.
-4.  Select the `main` branch.
-5.  Set the main file path to `app.py`.
-6.  Add the Gemini API key under the app's **Secrets** settings:
-
-``` toml
-GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
-```
-
-7.  Deploy the application.
-
-After deployment, pushes to the configured GitHub branch can trigger an
-app update. Check the Streamlit app logs if the build or startup fails.
-
-## Configuration notes
-
--   **Delay between Gemini requests (seconds):** Sets the wait between
-    consecutive Gemini API requests. A longer delay can reduce request
-    frequency but increases total run time.
--   **Top accounts per owner:** Sets the number of top-ranked accounts
-    displayed for each account owner.
--   **Gemini model:** The model is selected by the application
-    configuration. Check the current code and deployment settings before
-    documenting or changing the model name.
-
-## Caching and persistence
-
-The project has a local SQLite-based enrichment cache in the version
-that includes the caching feature. It is useful for local runs because
-cached results can be reused between runs on the same computer.
-
-**Cloud-hosting limitation:** A SQLite file stored on the Streamlit
-Community Cloud app filesystem should not be treated as durable storage.
-App restarts, rebuilds, or instance changes can cause local files to be
-lost. A persistent external database (for example, Supabase/PostgreSQL)
-would need to be implemented and configured before claiming that cloud
-cache entries survive restarts.
-
-Supabase is **not documented here as an active integration**. Only add
-it to this README after the application code has been connected to a
-Supabase project and the integration has been tested.
-
-## Security and responsible use
-
--   Never commit `.env`, API keys, service-role keys, database
-    passwords, or other secrets.
--   Store hosted credentials in Streamlit Community Cloud **Secrets**.
--   Use synthetic or anonymised data in public demos.
--   Review AI-generated enrichment before relying on it.
--   Do not upload personal, confidential, regulated, or
-    customer-sensitive data unless you have permission and an
-    appropriate data-handling setup.
--   Apply least-privilege access controls to any database added to the
-    project.
-
-Recommended `.gitignore` entries:
-
-``` gitignore
-.env
-.streamlit/secrets.toml
-.venv/
-__pycache__/
-*.py[cod]
-*.sqlite3
-.pytest_cache/
-```
-
-## Testing
-
-Run the test suite with:
-
-``` powershell
-python -m pytest
-```
-
-The tests cover core processing behaviour, including enrichment and
-pipeline logic. Run the tests after changing matching thresholds,
-enrichment validation, scoring rules, or deal-flag conditions.
+The 27 tests all pass.
 
 ## Known limitations
 
--   Fuzzy matching can produce false positives and false negatives;
-    review uncertain pairs before merging CRM records.
--   Gemini enrichment depends on API quotas, latency, model
-    availability, and input quality.
--   AI-generated company information can be incomplete or incorrect and
-    should be verified.
--   Request delays make Gemini processing slower as the number of unique
-    accounts increases.
--   Local SQLite caching is not durable cloud storage on Streamlit
-    Community Cloud.
--   The application is a decision-support and data-quality tool; it does
-    not replace CRM governance or human review.
+- **The mock enricher's accuracy is not meaningful.** The synthetic names contain the keywords the mock looks for, so its 100% industry accuracy only confirms the plumbing works.
+- **The Gemini enricher's accuracy on real companies is unmeasured.** Its parsing, validation, retry and failure handling are covered by tests using a fake client. A live run with a valid key still needs to be evaluated against labelled data.
+- **Some wrong merges get through.** If one row has no domain and the other has no country, there is nothing to compare, so two different companies with the same normalised name can be auto-merged. This happened once in 10 synthetic seeds. A possible fix is to send identical names to review whenever either row lacks both a domain and a country.
+- **Blocking uses the first three letters of the normalised name.** A typo in those letters means a pair is never compared. The generator avoids such typos; real data will not.
+- **Name matching only.** Addresses, phone numbers and contact emails are not used.
+- **CSV in, SQLite out.** There is no CRM connector yet (HubSpot, Salesforce, etc.).
+- **Results are from synthetic data I designed**, so real CRM data should be expected to perform worse.
 
-## Future improvements
+## Design decision: review threshold
 
--   Persistent cloud caching using a managed PostgreSQL database.
--   More detailed progress reporting during Gemini enrichment.
--   Configurable enrichment refresh and cache invalidation controls.
--   Additional CRM export formats and integrations.
--   More evaluation datasets for measuring duplicate-detection quality.
+The review threshold was lowered from 78 to 75 after one true duplicate ("Main Solar AG" vs "Main Solar Group", no domain) scored 77 and was missed. Across 10 synthetic seeds:
 
-## Author
+| Review threshold | Missed duplicates | Non-duplicates in review | Wrong auto-merges |
+|---|---|---|---|
+| 78 | 5 | 81 | 1 |
+| 75 | 2 | 94 | 1 |
+| 72 | 1 | 110 | 1 |
 
-**Aniket**\
-M.Sc. Web and Data Science
+Going from 78 to 75 recovers 3 duplicates for 13 extra review items. Going further to 72 recovers 1 more for 16 extra items, which is a worse trade, so 75 was kept. The threshold does not affect automatic merges.
 
--   GitHub: [aniket12july](https://github.com/aniket12july)
--   Project repository:
-    [gtm-hygiene-agent](https://github.com/aniket12july/gtm-hygiene-agent)
--   Live demo: [GTM Hygiene
-    Agent](https://gtm-hygiene-agent-envket6vkleyazzpnoeepd.streamlit.app/)
+## Project layout
 
-------------------------------------------------------------------------
+```
+gtm/          pipeline package (one module per step)
+tests/        pytest suite
+data/         synthetic CRM export and answer key
+out/          generated report and database (git-ignored)
+```
 
-*Built as a portfolio project to explore CRM data quality, fuzzy entity
-resolution, AI-assisted enrichment, account prioritisation, and sales
-pipeline hygiene.*
+## Interactive web app
+
+The project also includes a local Streamlit interface for running the audit without using the command line. It provides CSV upload, Gemini or offline enrichment, account scores, deal-risk tables, duplicate review, enrichment confidence and downloadable reports.
+
+Start the interface from the project root:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+Open the local URL shown in the terminal (usually `http://localhost:8501`). In the sidebar, choose **Gemini AI** and enter your Gemini API key for live enrichment, or choose **Offline demo** to use the mock enricher without an API key. You can also use the included synthetic sample dataset or upload both `accounts.csv` and `deals.csv`.
+
+The app runs locally by default. Uploaded CSV data is processed in a temporary working directory and is not committed to the repository. When Gemini is enabled, company fields are sent to Google's Gemini API for enrichment. Do not upload sensitive customer data unless your organisation has approved that processing.
+
+
+### Persistent Gemini enrichment cache
+
+The Streamlit app caches successful Gemini enrichment results in a local SQLite database at `~/.gtm-hygiene-agent/enrichment_cache.sqlite3`. The cache key is based on the company name, domain, country, enricher and model. Re-uploading identical account data reuses saved results and avoids repeat Gemini requests; changing those company fields or the model triggers a fresh request. Failed or invalid responses are never cached.
+
+To force Gemini to refresh every account, open **Advanced settings** in the sidebar and enable **Refresh cached Gemini enrichments** before running the audit. The cache stays on the local computer and is not uploaded with the project.

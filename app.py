@@ -100,6 +100,15 @@ st.markdown(
 )
 
 
+# Copy the Supabase secrets into the environment, where gtm/cloud_cache.py reads them.
+try:
+    for _name in ("SUPABASE_URL", "SUPABASE_KEY"):
+        if _name in st.secrets:
+            os.environ[_name] = st.secrets[_name]
+except FileNotFoundError:
+    pass  # no secrets file when running locally
+
+
 def metric(label: str, value: str, foot: str) -> None:
     st.markdown(
         f'<div class="metric-card"><div class="metric-label">{label}</div>'
